@@ -212,51 +212,39 @@ def get_selected_idx(batch_size, out_H: int, out_W: int, stride_H: int, stride_W
 
 
 def visualize_pc_project(PC_project, mask=None, title="Cylindrical Projection"):
-    """
-    可视化圆柱投影后的点云图像。
-
-    :param PC_project: 圆柱投影后的点云图像，形状为 [H_input, W_input, 3]
-    :param mask: 掩码图像，形状为 [H_input, W_input, 1]，标记有效点（可选）
-    :param title: 图像标题
-    """
-    # 检查输入形状
     if PC_project.ndim != 3 or PC_project.shape[2] != 3:
-        raise ValueError("PC_project 的形状应为 [H_input, W_input, 3]")
-
-    # 提取高度和宽度
+        raise ValueError("PC_project shape should be [H_input, W_input, 3]")
     H_input, W_input, _ = PC_project.shape
-
-    # 将 PC_project 转换为灰度图像（使用 z 坐标作为灰度值）
-    gray_image = np.linalg.norm(PC_project, axis=2)  # 计算每个点的欧几里得范数
-    gray_image = (gray_image - np.min(gray_image)) / (np.max(gray_image) - np.min(gray_image) + 1e-8)  # 归一化到 [0, 1]
+    gray_image = np.linalg.norm(PC_project, axis=2) 
+    gray_image = (gray_image - np.min(gray_image)) / (np.max(gray_image) - np.min(gray_image) + 1e-8)  
 
 
    
  
 
-    # 将灰度图像保存为 PNG 文件
+  
     plt.figure(figsize=(10, 5))
     plt.imshow(gray_image, cmap='gray', extent=[0, W_input, H_input, 0])
     plt.colorbar(label="Z-coordinate (Normalized)")
     plt.title(title)
     plt.xlabel("Azimuth (Column Index)")
     plt.ylabel("Elevation (Row Index)")
-    #plt.savefig('/home/dell/catkin_ws/src/realsense_pointnet_on_ROS-main/src/huiduzed.png', bbox_inches='tight', pad_inches=0, dpi=500)  # 保存图像
+    #plt.savefig('/home/dell/catkin_ws/src/realsense_pointnet_on_ROS-main/src/huiduzed.png', bbox_inches='tight', pad_inches=0, dpi=500)  #
     plt.close()
-    #plt.show(block=False)  # 非阻塞模式
+    #plt.show(block=False)  
 
-    # 如果提供了掩码，可视化掩码
+
     if mask is not None:
         if mask.ndim != 3 or mask.shape[2] != 1:
-            raise ValueError("mask 的形状应为 [H_input, W_input, 1]")
+            raise ValueError("mask shape should be [H_input, W_input, 1]")
     
         plt.figure(figsize=(10, 5))
         plt.imshow(mask[:, :, 0], cmap='binary', extent=[0, W_input, H_input, 0])
         plt.title("Mask of Valid Points")
         plt.xlabel("Azimuth (Column Index)")
         plt.ylabel("Elevation (Row Index)")
-        #plt.show(block=False)  # 非阻塞模式
-        #plt.savefig('/home/dell/catkin_ws/src/realsense_pointnet_on_ROS-main/src/maskzed.png', bbox_inches='tight', pad_inches=0, dpi=500)  # 保存掩码图像
+        #plt.show(block=False)  
+        #plt.savefig('/home/dell/catkin_ws/src/realsense_pointnet_on_ROS-main/src/maskzed.png', bbox_inches='tight', pad_inches=0, dpi=500)  
         plt.close()
 
 
@@ -447,18 +435,8 @@ class PointNetROS:
      
 
 
-        #print("测试成功!")
-        #print(f"输入形状: input_xyz_aug_proj_f1={input_xyz_aug_proj_f1.shape}, input_points_f1={input_points_f1.shape},l0_xyz_proj_f1={l0_xyz_proj_f1.shape}")
-        #print(f"输出形状: new_points={new_points.shape}")
-        
-        """
-        
-        输入形状: input_xyz_aug_proj_f1=torch.Size([1, 64, 1800, 3]), input_points_f1=torch.Size([1, 64, 1800, 3]),l0_xyz_proj_f1=torch.Size([1, 16, 225, 3])
-        输出形状: new_points=torch.Size([1, 16])
 
-        
-        """
-   
+
 
         #"""
 
@@ -466,7 +444,6 @@ class PointNetROS:
         mask_xyz_f1=mask_xyz_f1[:,:,600:1200,:]
         im_numpy = input_xyz_aug_proj_f1.squeeze(0).cpu().numpy()
         im_mask = mask_xyz_f1.squeeze(0).cpu().numpy()
-        #print(f"im_numpy形状={im_numpy.shape}, im_mask={im_mask.shape}")
         #visualize_pc_project(im_numpy, im_mask, title="Example Cylindrical Projection")
         #"""
 
@@ -497,10 +474,8 @@ class PointNetROS:
         self.solve()
 
     def image_callback(self, msg):
-        """ROS图像回调函数"""
         
         try:
-            # 转换ROS图像为PILImage格式
             cv_image =self.bridge.imgmsg_to_cv2(msg, "bgr8")
             pil_image = PILImage.fromarray(cv2.cvtColor(cv_image, cv2.COLOR_BGR2RGB)) 
             #print(pil_image.size)
@@ -521,10 +496,9 @@ class PointNetROS:
 
 
     def semantic_callback(self, msg):
-        """ROS图像回调函数"""
         
         try:
-            # 转换ROS图像为PILImage格式
+          
             cv_image =self.bridge.imgmsg_to_cv2(msg, "bgr8")
             self.semantic_image = PILImage.fromarray(cv2.cvtColor(cv_image, cv2.COLOR_BGR2RGB)) 
  
@@ -535,9 +509,7 @@ class PointNetROS:
 
 
     def goal_callback(self, msg):
-        """处理目标路径的回调函数"""
         try:
-            # 提取第一个位姿的坐标
             first_pose = msg.poses[0].pose.position
             goal_coords = torch.tensor(
                 [[first_pose.x, first_pose.y]],
