@@ -32,13 +32,22 @@ git clone https://github.com/xhy1599/M-DP.git
 #Build and run the launch file
 roslaunch ros_pointnet mdp.launch
 ```
+### Dataset
+We have open-sourced part of the off-road data collected during the experiments in the form of rosbag topic packages. The sensors used are the ZED2i stereo camera, Velodyne VLP-16 LiDAR, and the chassis is Agilex Scout mini. The recorded topics are:
 
-Note on Self-collected Dataset (For Blind Review)
-As stated in the abstract, we have collected a custom dataset to evaluate the proposed method in diverse real-world scenarios. In strict adherence to double-blind review policies, which prohibit any information that may reveal author identity, the custom dataset is not included in this submission.
+```BASH
+"/zed2i/zed_node/rgb/image_rect_color"
+"/zed2i/zed_node/odom"
+"/zed2i/zed_node/pose"
+"/zed2i/zed_node/pose_with_covariance"
+"/zed2i/zed_node/path_odom"
+"/zed2i/zed_node/path_map"
+"/zed2i/zed_node/mapping/fused_cloud"
+"/CartImu"
+"/velodyne_points"
+```
+Dataset is available at [百度网盘](https://pan.baidu.com/s/1jo_BFpfcnbxks9nFT0HFzA?pwd=bbyh)
 
-The dataset will be made publicly available upon acceptance of the paper. The complete dataset, along with detailed documentation and download links, will be hosted on our GitHub repository.
-
-We appreciate your understanding and can provide the dataset to reviewers upon request through the AC/SPC for verification purposes.
 
 ### Acknowledgments
 This project is built upon the following open-source works:
